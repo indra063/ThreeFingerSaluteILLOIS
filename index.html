@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
@@ -10,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
+:root{
     --bg:#060807;
     --ink:#eef6f2;
     --muted:#8aa39a;
@@ -22,97 +23,98 @@
     --blue:#012C8B;
     --red:#BD0100;
   }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{
-    margin:0;
-    background:var(--bg);
-    color:var(--ink);
-    font-family:"Archivo",system-ui,sans-serif;
-    overflow:hidden;
-    -webkit-tap-highlight-color:transparent;
-  }
-  button{min-height:40px}
-  .stage{position:fixed; inset:0; display:flex; flex-direction:column}
-  canvas#field{
+*{box-sizing:border-box}
+html{height:100%; scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Archivo",system-ui,sans-serif;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+button{min-height:40px}
+section.art{position:relative; height:100vh; height:100svh; overflow:hidden; background:var(--bg)}
+
+/* ===== Section 1: The Hand (live page, scoped) ===== */
+#hand .stage{position:absolute; inset:0; display:flex; flex-direction:column}
+#hand canvas#field{
     position:absolute; inset:0; width:100%; height:100%; display:block;
     touch-action:none; cursor:crosshair;
   }
-
-  /* top HUD bar */
+#hand /* top HUD bar */
   .hud-top{
     position:relative; z-index:3;
     display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
     padding:18px 20px 0;
     pointer-events:none;
   }
-  .brand{pointer-events:none}
-  .brand h1{
+#hand .brand{pointer-events:none}
+#hand .brand h1{
     margin:0; font-size:15px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; line-height:1.1;
   }
-  .brand h1 .g{color:#3fae62}.brand h1 .b{color:#7ea2ff}.brand h1 .r{color:#e2483d}
-  .brand p{margin:6px 0 0; font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase}
-  .readout{
+#hand .brand h1 .g{color:#3fae62}
+#hand .brand h1 .b{color:#7ea2ff}
+#hand .brand h1 .r{color:#e2483d}
+#hand .brand p{margin:6px 0 0; font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase}
+#hand .readout{
     font-family:"IBM Plex Mono",monospace; font-size:11px; line-height:1.7; color:var(--muted);
     text-align:right; white-space:nowrap;
   }
-  .readout b{color:var(--ink); font-weight:600}
-  .readout .acc{color:var(--acc)}
-
-  /* corner ticks */
+#hand .readout b{color:var(--ink); font-weight:600}
+#hand .readout .acc{color:var(--acc)}
+#hand /* corner ticks */
   .corner{position:absolute; width:18px; height:18px; border-color:var(--faint); border-style:solid; z-index:2; pointer-events:none}
-  .c-tl{top:64px; left:16px; border-width:1px 0 0 1px}
-  .c-tr{top:64px; right:16px; border-width:1px 1px 0 0}
-  .c-bl{bottom:96px; left:16px; border-width:0 0 1px 1px}
-  .c-br{bottom:96px; right:16px; border-width:0 1px 1px 0}
-
-  /* side labels */
+#hand .c-tl{top:64px; left:16px; border-width:1px 0 0 1px}
+#hand .c-tr{top:64px; right:16px; border-width:1px 1px 0 0}
+#hand .c-bl{bottom:96px; left:16px; border-width:0 0 1px 1px}
+#hand .c-br{bottom:96px; right:16px; border-width:0 1px 1px 0}
+#hand /* side labels */
   .side{
     position:absolute; top:50%; transform:translateY(-50%) rotate(180deg); writing-mode:vertical-rl;
     font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.22em; color:var(--faint); text-transform:uppercase; z-index:2; pointer-events:none;
   }
-  .side.left{left:14px}
-  .side.right{right:14px; transform:translateY(-50%)}
-
-  /* bottom bar */
+#hand .side.left{left:14px}
+#hand .side.right{right:14px; transform:translateY(-50%)}
+#hand /* bottom bar */
   .hud-bottom{
     position:relative; z-index:3; margin-top:auto;
     padding:0 20px 18px;
     display:flex; flex-direction:column; gap:14px;
   }
-  .stats{
+#hand .stats{
     display:flex; flex-wrap:wrap; gap:8px 22px;
     font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); letter-spacing:.04em;
   }
-  .stats span b{color:var(--ink); font-weight:600}
-  .stats .dotsep{color:var(--faint)}
-  .bar{
+#hand .stats span b{color:var(--ink); font-weight:600}
+#hand .stats .dotsep{color:var(--faint)}
+#hand .bar{
     display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
     border-top:1px solid var(--line); padding-top:14px;
   }
-  .hint{font-size:13px; color:#c7d6cf; line-height:1.45; max-width:520px}
-  .hint strong{color:var(--ink)}
-  .hint em{font-style:normal; font-weight:600}
-  .hint .hg{color:#3fae62}.hint .hb{color:#7ea2ff}.hint .hr{color:#e2483d}
-  .actions{display:flex; gap:8px; flex-wrap:wrap}
-  .btn{
+#hand .hint{font-size:13px; color:#c7d6cf; line-height:1.45; max-width:520px}
+#hand .hint strong{color:var(--ink)}
+#hand .hint em{font-style:normal; font-weight:600}
+#hand .hint .hg{color:#3fae62}
+#hand .hint .hb{color:#7ea2ff}
+#hand .hint .hr{color:#e2483d}
+#hand .actions{display:flex; gap:8px; flex-wrap:wrap}
+#hand .btn{
     appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--ink);
     font-family:"IBM Plex Mono",monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase;
     padding:10px 16px; border-radius:999px; cursor:pointer; min-width:96px;
   }
-  .btn:active{transform:scale(.97)}
-  .btn.primary{border-color:rgba(238,246,242,.55); color:var(--ink)}
-  .btn:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
-
-  .badge{
+#hand .btn:active{transform:scale(.97)}
+#hand .btn.primary{border-color:rgba(238,246,242,.55); color:var(--ink)}
+#hand .btn:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+#hand .badge{
     display:inline-flex; align-items:center; gap:7px;
     font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
   }
-  .badge i{width:7px;height:7px;border-radius:50%;background:var(--faint);display:inline-block}
-  .badge.on i{background:var(--ink); box-shadow:0 0 10px rgba(238,246,242,.8)}
-  .badge.on{color:var(--ink)}
-
-  /* fingertip hashtag note */
+#hand .badge i{width:7px;height:7px;border-radius:50%;background:var(--faint);display:inline-block}
+#hand .badge.on i{background:var(--ink); box-shadow:0 0 10px rgba(238,246,242,.8)}
+#hand .badge.on{color:var(--ink)}
+#hand /* fingertip hashtag note */
   .tip-note{
     position:absolute; z-index:4; pointer-events:none;
     font-family:"IBM Plex Mono",monospace; font-size:13px; font-weight:600; letter-spacing:.06em;
@@ -120,38 +122,127 @@
     color:var(--ink); white-space:nowrap;
     opacity:0; transform:translate(-50%,-50%) scale(.92); transition:opacity .3s ease, transform .3s ease;
   }
-  .tip-note.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
-
-  /* sound toggle, top-right corner */
+#hand .tip-note.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
+#hand /* sound toggle, #hand top-right corner */
   .top-right{display:flex; align-items:flex-start; gap:10px; pointer-events:none}
-  .btn-sound{
+#hand .btn-sound{
     pointer-events:auto; flex:0 0 auto;
     width:38px; height:38px; border-radius:50%;
     border:1px solid var(--line); background:var(--panel); color:var(--ink);
     font-size:17px; line-height:1; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
   }
-  .btn-sound.off{opacity:.4; text-decoration:line-through}
-  .btn-sound:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
-
-  @media (max-width:640px){
-    .hud-top{padding:14px 14px 0}
-    .brand h1{font-size:13px}
-    .brand p{font-size:10px}
-    .readout{font-size:10px; line-height:1.6}
-    .side{display:none}
-    .corner{display:none}
-    .hud-bottom{padding:0 14px 14px}
-    .hint{font-size:12.5px}
-    .bar{align-items:flex-start}
-    .btn{min-width:88px; padding:10px 13px}
+#hand .btn-sound.off{opacity:.4; text-decoration:line-through}
+#hand .btn-sound:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+@media (max-width:640px){#hand .hud-top{padding:14px 14px 0}
+#hand .brand h1{font-size:13px}
+#hand .brand p{font-size:10px}
+#hand .readout{font-size:10px; line-height:1.6}
+#hand .side{display:none}
+#hand .corner{display:none}
+#hand .hud-bottom{padding:0 14px 14px}
+#hand .hint{font-size:12.5px}
+#hand .bar{align-items:flex-start}
+#hand .btn{min-width:88px; padding:10px 13px}}
+@media (prefers-reduced-motion: reduce){#hand .btn:active{transform:none}}
+/* ===== Section 2: Art 1 The Deep — whale shark (scoped) ===== */
+#deep .stage{position:absolute; inset:0; display:flex; flex-direction:column}
+#deep canvas#shField{
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+    touch-action:none; cursor:crosshair;
   }
-  @media (prefers-reduced-motion: reduce){
-    .btn:active{transform:none}
+#deep /* top HUD bar */
+  .hud-top{
+    position:relative; z-index:3;
+    display:flex; justify-content:space-between; align-items:flex-start; gap:16px;
+    padding:18px 20px 0;
+    pointer-events:none;
   }
+#deep .track{
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    font-size:11px; line-height:1.7; letter-spacing:.08em; color:var(--muted); text-transform:uppercase;
+  }
+#deep .track b{color:var(--ink); font-weight:600}
+#deep .track .acc{color:var(--acc)}
+#deep .readout{
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    font-size:11px; line-height:1.7; color:var(--muted);
+    text-align:right; white-space:nowrap;
+  }
+#deep .readout b{color:var(--ink); font-weight:600}
+#deep .readout .acc{color:var(--acc)}
+#deep /* corner ticks */
+  .corner{position:absolute; width:18px; height:18px; border-color:var(--faint); border-style:solid; z-index:2; pointer-events:none}
+#deep .c-tl{top:64px; left:16px; border-width:1px 0 0 1px}
+#deep .c-tr{top:64px; right:16px; border-width:1px 1px 0 0}
+#deep .c-bl{bottom:96px; left:16px; border-width:0 0 1px 1px}
+#deep .c-br{bottom:96px; right:16px; border-width:0 1px 1px 0}
+#deep /* bottom bar */
+  .hud-bottom{
+    position:relative; z-index:3; margin-top:auto;
+    padding:0 20px 18px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+#deep .stats{
+    display:flex; flex-wrap:wrap; gap:8px 22px;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    font-size:11px; color:var(--muted); letter-spacing:.04em;
+  }
+#deep .stats span b{color:var(--ink); font-weight:600}
+#deep .stats .dotsep{color:var(--faint)}
+#deep .bar{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:12px;
+    border-top:1px solid var(--line); padding-top:14px;
+  }
+#deep .actions{display:flex; gap:8px; flex-wrap:wrap}
+#deep .btn{
+    appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    padding:10px 16px; border-radius:999px; cursor:pointer; min-width:96px;
+  }
+#deep .btn:active{transform:scale(.97)}
+#deep .btn.primary{border-color:rgba(238,246,242,.55); color:var(--ink)}
+#deep .btn:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+#deep .badge{
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+  }
+#deep .badge i{width:7px;height:7px;border-radius:50%;background:var(--faint);display:inline-block}
+#deep .badge.on i{background:var(--ink); box-shadow:0 0 10px rgba(238,246,242,.8)}
+#deep .badge.on{color:var(--ink)}
+#deep /* sound toggle, #deep top-right corner */
+  .top-right{display:flex; align-items:flex-start; gap:10px; pointer-events:none}
+#deep .btn-sound{
+    pointer-events:auto; flex:0 0 auto;
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink);
+    font-size:17px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+#deep .btn-sound.off{opacity:.4; text-decoration:line-through}
+#deep .btn-sound:focus-visible{outline:2px solid var(--acc); outline-offset:2px}
+@media (max-width:640px){#deep .hud-top{padding:14px 14px 0}
+#deep .track{font-size:10px; line-height:1.6}
+#deep .readout{font-size:10px; line-height:1.6}
+#deep .corner{display:none}
+#deep .hud-bottom{padding:0 14px 14px}
+#deep .bar{align-items:flex-start}
+#deep .btn{min-width:88px; padding:10px 13px}}
+@media (prefers-reduced-motion: reduce){#deep .btn:active{transform:none}}
+/* ===== Scroll hint (Hand section) ===== */
+#hand .scroll-hint .arr{display:inline-block; animation:hand-bob 2.2s ease-in-out infinite}
+@keyframes hand-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion: reduce){
+  #hand .scroll-hint .arr{animation:none}
+}
 </style>
+
 </head>
 <body>
+<!-- Section 1: The Hand (live page, unchanged behaviour) -->
+<section id="hand" class="art">
 <div class="stage">
   <canvas id="field" aria-label="Interactive dotted three-finger hand in green, blue and red, circled by the rotating words Sadar Dipalak, Sadar Dibakar, Sadar Dimiskinkan. Move your pointer or finger to bend it, touch a fingertip to fire a pulse in that fingertip's colour."></canvas>
 
@@ -183,6 +274,7 @@
     </div>
     <div class="bar">
       <p class="hint"><strong>For fun</strong> bukan makar <strong>pencet ujung jari</strong> hashtag bunyi sesuai warna: <em class="hg">Hijau</em>, <em class="hb">Biru</em>, <em class="hr">Merah</em> — <strong>pencet</strong> tombol di ujung tulisannya "pulse" biar RGB.</p>
+      <button class="btn scroll-hint" id="btnScroll" type="button">Scroll <span class="arr">&darr;</span></button>
       <div class="actions">
         <button class="btn" id="btnWave" type="button">Wave</button>
         <button class="btn primary" id="btnPulse" type="button">Pulse</button>
@@ -190,11 +282,50 @@
     </div>
   </footer>
 </div>
+</section>
+<!-- Section 2: Art 1 The Deep — whale shark (aria-label only; no visible message text besides HUD) -->
+<section id="deep" class="art" aria-label="Art 1 The Deep">
+<div class="stage">
+  <canvas id="shField" aria-label="Interactive dotted whale shark seen from above, in blue, green and red on black. Move your pointer to track it, touch it to fire a ripple of light in that colour."></canvas>
 
+  <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+  <header class="hud-top">
+    <div class="track" aria-live="off">
+      <div>TRACKING <b id="shTrCount">00</b> POINTS</div>
+      <div>HEAD <b id="shTrHead" class="acc">+00.0°</b></div>
+    </div>
+    <div class="top-right">
+      <div class="readout" aria-live="off">
+        <div>X <b id="shRoX">+000</b> &nbsp; Y <b id="shRoY">+000</b></div>
+        <div class="hide-sm">&theta; <b id="shRoA" class="acc">0.0&deg;</b> &nbsp; DIST <b id="shRoD">&mdash;</b></div>
+        <div><span class="badge" id="shStateBadge"><i></i><span id="shRoState">IDLE</span></span></div>
+      </div>
+      <button class="btn-sound" id="shBtnSound" type="button" aria-label="Sound on/off" aria-pressed="true">♪</button>
+    </div>
+  </header>
+
+  <footer class="hud-bottom">
+    <div class="stats">
+      <span>SWAY <b id="shStSway">0.00</b></span><span class="dotsep">&middot;</span>
+      <span>HEAD <b id="shStHead">0.0&deg;</b></span><span class="dotsep">&middot;</span>
+      <span>DOTS <b id="shStDots">&mdash;</b></span><span class="dotsep">&middot;</span>
+      <span>PULSES <b id="shStPulses">0</b></span>
+    </div>
+    <div class="bar">
+      <div class="actions">
+        <button class="btn primary" id="shBtnPulse" type="button">Pulse</button>
+      </div>
+    </div>
+  </footer>
+</div>
+</section>
 <script>
+
 (function(){
   "use strict";
   var canvas = document.getElementById('field');
+  var stageEl = document.querySelector('#hand .stage');
   var ctx = canvas.getContext('2d');
   var roX=document.getElementById('roX'), roY=document.getElementById('roY'), roA=document.getElementById('roA'), roD=document.getElementById('roD'),
       roState=document.getElementById('roState'), badge=document.getElementById('stateBadge'),
@@ -221,7 +352,7 @@
 
   function resize(){
     DPR = Math.min(window.devicePixelRatio||1, 2);
-    W = window.innerWidth; H = window.innerHeight;
+    W = stageEl.clientWidth; H = stageEl.clientHeight;
     canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
     ctx.setTransform(DPR,0,0,DPR,0,0);
     CX = W/2;
@@ -283,7 +414,7 @@
     el.style.borderColor='rgba('+c[0]+','+c[1]+','+c[2]+',.55)';
     el.style.left=(CX+nx*R)+'px';
     el.style.top=(CY+(ny-0.30)*R)+'px';
-    document.querySelector('.stage').appendChild(el);
+    document.querySelector('#hand .stage').appendChild(el);
     void el.offsetWidth; // restart the transition so it fades in
     el.classList.add('show');
     setTimeout(function(){ el.classList.remove('show'); }, 2300);
@@ -370,9 +501,10 @@
     if(pulses.length>7) pulses.shift();
     pulseCount++; stPulses.textContent=pulseCount;
   }
-  canvas.addEventListener('pointermove', function(e){ setPointer(e.clientX, e.clientY); });
+  function evtXY(e){ var r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  canvas.addEventListener('pointermove', function(e){ var p=evtXY(e); setPointer(p.x, p.y); });
   canvas.addEventListener('pointerdown', function(e){
-    setPointer(e.clientX, e.clientY);
+    var p=evtXY(e); setPointer(p.x, p.y);
     pointer.down=true;
     grabVel += 5.2;
     var tip = nearestTip(pointer.nx, pointer.ny);
@@ -596,8 +728,643 @@
 
     requestAnimationFrame(draw);
   }
+  document.getElementById('btnScroll').addEventListener('click', function(){
+    var deep=document.getElementById('deep');
+    if(deep) deep.scrollIntoView({behavior:'smooth'});
+  });
   requestAnimationFrame(draw);
 })();
+
+</script>
+<script>
+
+(function(){
+  "use strict";
+  var canvas = document.getElementById('shField');
+  var stageEl = document.querySelector('#deep .stage');
+  var ctx = canvas.getContext('2d');
+  var trCount=document.getElementById('shTrCount'), trHead=document.getElementById('shTrHead'),
+      roX=document.getElementById('shRoX'), roY=document.getElementById('shRoY'), roA=document.getElementById('shRoA'), roD=document.getElementById('shRoD'),
+      roState=document.getElementById('shRoState'), badge=document.getElementById('shStateBadge'),
+      stSway=document.getElementById('shStSway'), stHead=document.getElementById('shStHead'), stDots=document.getElementById('shStDots'), stPulses=document.getElementById('shStPulses');
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- palette: the same three colours as The Hand ----------
+  var ZONES=[
+    {r:0,   g:113, b:35 },  // green  #007123 — fins
+    {r:1,   g:44,  b:139},  // blue   #012C8B — main body
+    {r:189, g:1,   b:0  }   // red    #BD0100 — accent / spots
+  ];
+  function shade(c,t){ // mix colour c toward white by t (0..1)
+    return [Math.round(c.r+(255-c.r)*t), Math.round(c.g+(255-c.g)*t), Math.round(c.b+(255-c.b)*t)];
+  }
+  function mix3(a,b,t){
+    return [Math.round(a[0]+(b[0]-a[0])*t), Math.round(a[1]+(b[1]-a[1])*t), Math.round(a[2]+(b[2]-a[2])*t)];
+  }
+  function rgba(c,a){ return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function smoothstep(a,b,x){
+    var t = clamp((x-a)/(b-a), 0, 1);
+    return t*t*(3-2*t);
+  }
+
+// __CORE_BEGIN__
+// ---------- whale shark geometry (DOM-free) ----------
+// Normalised coords: x in [-1,1], y in [-1,1]; head at the top (y=-1),
+// tail at the bottom (y=+1). Silhouette drawn from scratch from the
+// anatomy of a top-down whale shark: blunt wide head, huge swept-back
+// pectoral fins, long tapering body, heterocercal tail curving right.
+// The reference photo was used only as an anatomy/pattern guide.
+var BODY_PROFILE=[
+  [-1.00,0.000],[-0.99,0.080],[-0.97,0.170],[-0.94,0.235],[-0.90,0.275],
+  [-0.85,0.298],[-0.80,0.305],[-0.72,0.295],[-0.62,0.275],[-0.50,0.258],
+  [-0.35,0.240],[-0.20,0.222],[-0.05,0.205],[0.10,0.190],[0.25,0.170],
+  [0.40,0.145],[0.52,0.120],[0.63,0.092],[0.72,0.062],[0.76,0.048]
+];
+function bodyHalfWidth(y){
+  if(y<BODY_PROFILE[0][0]||y>BODY_PROFILE[BODY_PROFILE.length-1][0]) return 0;
+  for(var i=1;i<BODY_PROFILE.length;i++){
+    if(y<=BODY_PROFILE[i][0]){
+      var a=BODY_PROFILE[i-1], b=BODY_PROFILE[i];
+      var t=(y-a[0])/(b[0]-a[0]);
+      return a[1]+(b[1]-a[1])*t;
+    }
+  }
+  return 0;
+}
+// pectoral fins: swept crescents, leading edge out to the tip, trailing edge back in
+// Revision 1 (colour): fins scale around their centroid to hit the classic
+// 60/30/10 split — green 35% -> 30% (FIN_SCALE 0.85), blue -> 60%.
+var FIN_SCALE=0.85;
+function scalePoly(poly,f){
+  var cx=0, cy=0, i;
+  for(i=0;i<poly.length;i++){ cx+=poly[i][0]; cy+=poly[i][1]; }
+  cx/=poly.length; cy/=poly.length;
+  return poly.map(function(p){ return [cx+(p[0]-cx)*f, cy+(p[1]-cy)*f]; });
+}
+var FIN_R=scalePoly([[0.20,-0.70],[0.48,-0.62],[0.68,-0.49],[0.86,-0.31],[0.68,-0.24],[0.44,-0.22],[0.22,-0.27]], FIN_SCALE);
+var FIN_L=FIN_R.map(function(p){ return [-p[0],p[1]]; });
+var PELVIC_R=scalePoly([[0.10,0.44],[0.185,0.54],[0.09,0.60]], FIN_SCALE);
+var PELVIC_L=PELVIC_R.map(function(p){ return [-p[0],p[1]]; });
+function pointInPoly(x,y,poly){
+  var inside=false;
+  for(var i=0,j=poly.length-1;i<poly.length;j=i++){
+    var xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
+    if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside=!inside;
+  }
+  return inside;
+}
+// tail: upper lobe long, curving right; lower lobe short, to the left
+function tailPolyline(lobe){
+  var pts=[], i, t;
+  if(lobe==='up'){
+    for(i=0;i<=12;i++){ t=i/12; pts.push([0.10*t*t, 0.74+0.26*t]); }
+  } else {
+    for(i=0;i<=8;i++){ t=i/8; pts.push([-0.07*t*t, 0.75+0.17*t]); }
+  }
+  return pts;
+}
+var TAIL_UP=tailPolyline('up'), TAIL_LO=tailPolyline('lo');
+function tailHalfWidth(lobe,t){
+  if(lobe==='up'){
+    if(t<0.3) return 0.045+0.05*t;      // 0.045 -> 0.060
+    return 0.060-0.048*((t-0.3)/0.7);   // -> 0.012 at the tip
+  }
+  return 0.040-0.028*t;                  // 0.040 -> 0.012
+}
+function distToPolyline(x,y,pts){
+  var bestD=1e9, bestT=0;
+  for(var i=0;i<pts.length-1;i++){
+    var ax=pts[i][0], ay=pts[i][1], bx=pts[i+1][0], by=pts[i+1][1];
+    var dx=bx-ax, dy=by-ay;
+    var len2=dx*dx+dy*dy;
+    var t=len2?((x-ax)*dx+(y-ay)*dy)/len2:0;
+    t=Math.max(0,Math.min(1,t));
+    var px=ax+dx*t, py=ay+dy*t;
+    var d=Math.sqrt((x-px)*(x-px)+(y-py)*(y-py));
+    if(d<bestD){ bestD=d; bestT=(i+t)/(pts.length-1); }
+  }
+  return {d:bestD, t:bestT};
+}
+function inTail(sx,sy){
+  if(sy<0.70||sy>1.02) return false;
+  var u=distToPolyline(sx,sy,TAIL_UP);
+  if(u.d < tailHalfWidth('up',u.t)) return true;
+  var l=distToPolyline(sx,sy,TAIL_LO);
+  if(l.d < tailHalfWidth('lo',l.t)) return true;
+  return false;
+}
+// pale transverse stripes on the flanks, behind the head (never crossing the spine)
+var STRIPE_Y=[-0.52,-0.40,-0.28,-0.16,-0.04,0.08];
+function isStripe(sx,sy){
+  if(Math.abs(sx)<0.06) return false;
+  for(var i=0;i<STRIPE_Y.length;i++){
+    if(Math.abs(sy-STRIPE_Y[i])<0.018) return true;
+  }
+  return false;
+}
+function hash01(x,y){
+  // integer-mixing hash on quantised coords — uniform on a regular grid
+  // (a sin-based hash aliases badly on evenly spaced samples)
+  var ix=Math.floor(x*1000+0.5), iy=Math.floor(y*1000+0.5);
+  var h=(ix*374761393 + iy*668265263) ^ (ix*ix*974634211);
+  h=Math.imul(h ^ (h>>>13), 1274126177);
+  h=(h ^ (h>>>16)) >>> 0;
+  return h/4294967296;
+}
+var SCATTER_RED=0.105; // Revision 1 (colour): fraction of body dots that become red accent spots (was 0.10)
+// returns {inside, part:'body'|'fin'|'tail'|'dorsal', spot, stripe}
+function sharkTest(sx,sy){
+  if(sy>=-1.0 && sy<=0.76){
+    var w=bodyHalfWidth(sy);
+    if(Math.abs(sx)<=w){
+      var part = (sy>=0.02 && sy<=0.30 && Math.abs(sx)<=0.035) ? 'dorsal' : 'body';
+      var spot = Math.abs(sx)<=0.022 && sy>=-0.95 && sy<=0.60;
+      return {inside:true, part:part, spot:spot, stripe:isStripe(sx,sy)};
+    }
+  }
+  if(pointInPoly(sx,sy,FIN_R)||pointInPoly(sx,sy,FIN_L)) return {inside:true, part:'fin', spot:false, stripe:false};
+  if(pointInPoly(sx,sy,PELVIC_R)||pointInPoly(sx,sy,PELVIC_L)) return {inside:true, part:'fin', spot:false, stripe:false};
+  if(inTail(sx,sy)) return {inside:true, part:'tail', spot:false, stripe:false};
+  return {inside:false, part:null, spot:false, stripe:false};
+}
+// 60-40-10: blue = body, green = fins + tail, red = spine spots + scattered accents
+function zoneOf(sx,sy,test){
+  if(test.part==='fin'||test.part==='tail') return 0; // green
+  if(test.spot) return 2;                              // red spine spots
+  if(hash01(sx,sy)<SCATTER_RED) return 2;              // scattered red accents
+  return 1;                                            // blue
+}
+// 25 tracking points, spread over the whole animal
+var TRACK_POINTS=[
+  {x: 0.00, y:-0.98, part:'body'},  // snout
+  {x:-0.18, y:-0.88, part:'body'},  // eye L
+  {x: 0.18, y:-0.88, part:'body'},  // eye R
+  {x: 0.00, y:-0.78, part:'body'},  // head
+  {x:-0.45, y:-0.55, part:'fin'},
+  {x:-0.65, y:-0.42, part:'fin'},
+  {x:-0.77, y:-0.33, part:'fin'},   // pectoral L tip (Rev 1: fins shrunk)
+  {x: 0.45, y:-0.55, part:'fin'},
+  {x: 0.65, y:-0.42, part:'fin'},
+  {x: 0.77, y:-0.33, part:'fin'},   // pectoral R tip (Rev 1: fins shrunk)
+  {x: 0.00, y:-0.55, part:'body'},
+  {x: 0.00, y:-0.35, part:'body'},
+  {x: 0.00, y:-0.15, part:'body'},
+  {x: 0.00, y: 0.05, part:'dorsal'},
+  {x: 0.00, y: 0.25, part:'dorsal'},
+  {x: 0.00, y: 0.45, part:'body'},
+  {x: 0.00, y: 0.62, part:'body'},
+  {x:-0.20, y:-0.30, part:'body'},
+  {x: 0.20, y:-0.30, part:'body'},
+  {x:-0.10, y: 0.35, part:'body'},
+  {x: 0.10, y: 0.35, part:'body'},
+  {x:-0.14, y: 0.52, part:'fin'},   // pelvic L
+  {x: 0.14, y: 0.52, part:'fin'},   // pelvic R
+  {x: 0.00, y: 0.80, part:'tail'},  // tail base
+  {x: 0.07, y: 0.97, part:'tail'}   // tail tip
+];
+// head turn target (degrees): head faces up. Mouse to the right -> head turns
+// right, mouse to the left -> left, max 30 deg. Mouse in front (above the
+// head) or behind (below the head, toward the body) -> no turn.
+var HEAD_CY=-0.82;
+function headTargetDeg(nx,ny,active){
+  if(!active) return 0;
+  var dx=nx-0, dy=ny-HEAD_CY;
+  var dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist<0.12) return 0;
+  var a=Math.atan2(dx,-dy); // angle from straight up, + = right
+  var ad=Math.abs(a)*180/Math.PI;
+  if(ad<35||ad>145) return 0;
+  var fade=1;
+  if(ad<55) fade=(ad-35)/20;
+  else if(ad>125) fade=(145-ad)/20;
+  return 30*Math.sin(a)*fade;
+}
+// ---------- natural head sway (Revision 2) ----------
+// The head moves on its own first, like the tail: a smooth random walk,
+// +/-15 deg (deliberately smaller than the 30 deg max turn, so the shark
+// never looks broken). Tempo matches the tail wave: the tail's travelling
+// wave sin(t*0.0011) has period 2*pi/0.0011 = 5712 ms, so sway waypoints
+// are spaced half a tail beat (2856 ms) apart — one full sway excursion
+// takes about one tail beat, head and tail moving as one animal. Waypoint
+// values come from a hash, so the wander is irregular (varying amplitude
+// and timing), never a fixed sine; a random per-load seed makes each visit
+// different. Pure function of (tMs, seed) so Node can verify it.
+var SWAY_MAX_DEG = 15;
+var SWAY_KNOT_MS = 2856;
+function swayNoise(k, seed){
+  var h = Math.imul(((k + (seed || 0)) ^ 0x9E3779B9), 2654435761);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h = (h ^ (h >>> 16)) >>> 0;
+  return h / 2147483648 - 1; // [-1, 1)
+}
+function naturalSwayDeg(tMs, seed){
+  var k = Math.floor(tMs / SWAY_KNOT_MS);
+  var f = (tMs - k * SWAY_KNOT_MS) / SWAY_KNOT_MS;
+  var e = f * f * (3 - 2 * f); // smoothstep between waypoints
+  return SWAY_MAX_DEG * (swayNoise(k, seed) * (1 - e) + swayNoise(k + 1, seed) * e);
+}
+// pure blend: mouse steering (weight 0..1) overrides the natural sway
+function headTargetBlend(mouseDeg, swayDeg, steerW){
+  return steerW * mouseDeg + (1 - steerW) * swayDeg;
+}
+// ---------- layout (DOM-free, so Node can verify the size targets) ----------
+// Revision 1: the shark spans ~85-90% of the viewport height; pectoral fin
+// tips nearly touch the screen edges; the HEAD label above the snout and the
+// PECTORAL labels (±1.06R) must stay on-screen. On portrait screens the
+// width binds, so the shark is as large as the width allows.
+function computeLayout(W,H){
+  var CX = W/2;
+  var CY = (H > W*1.3) ? H*0.46 : H/2 - 10;
+  var R = Math.min(0.433*H, 0.46*W - 8, (CY-10)/1.13);
+  var spacing = Math.max(7, Math.round(R/40));
+  return {CX:CX, CY:CY, R:R, spacing:spacing};
+}
+// Revision 1: the head turn bends the whole front of the body. Returns the
+// fraction of headAng applied at body height sy: 1.0 at the head, 0.5 across
+// the pectoral-fin band (fins follow at half the head angle, ~15 deg), then
+// tapering to 0 just behind the fins so the tail stays put. Continuous in
+// sy, so the body never tears. Uses smoothstep from the enclosing scope.
+function bendProfile(sy){
+  if(sy <= -0.78) return 1.0;
+  if(sy < -0.60) return 1.0 - 0.5*smoothstep(-0.78, -0.60, sy); // 1.0 -> 0.5
+  if(sy <= -0.20) return 0.5;                                  // fin band
+  if(sy < 0.15) return 0.5*(1 - smoothstep(-0.20, 0.15, sy));  // 0.5 -> 0
+  return 0;
+}
+// __CORE_END__
+
+  // ---------- layout ----------
+  var W=0,H=0,DPR=1, CX=0, CY=0, R=0, spacing=11, dotCount=0;
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio||1, 2);
+    W = stageEl.clientWidth; H = stageEl.clientHeight;
+    canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    var L = computeLayout(W,H);
+    CX = L.CX; CY = L.CY; R = L.R; spacing = L.spacing;
+  }
+  window.addEventListener('resize', resize); resize();
+
+  // ---------- sound: A minor, NEW notes (not The Hand's C4/E4/G4) ----------
+  var NOTES=[220.00, 261.63, 329.63]; // A3, C4, E4 — green, blue, red
+  var audioCtx=null, soundOn=true;
+  function ensureAudio(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx = new AC();
+    }
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playNote(zone){
+    if(!soundOn || zone<0) return;
+    var ac=ensureAudio(); if(!ac) return;
+    var t=ac.currentTime;
+    var osc=ac.createOscillator(), gain=ac.createGain();
+    osc.type='triangle';
+    osc.frequency.value=NOTES[zone];
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.18, t+0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+1.2);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(t); osc.stop(t+1.3);
+  }
+  document.getElementById('shBtnSound').addEventListener('click', function(){
+    soundOn=!soundOn;
+    this.classList.toggle('off', !soundOn);
+    this.setAttribute('aria-pressed', String(soundOn));
+    if(soundOn) ensureAudio();
+  });
+
+  // ---------- pointer & ripples ----------
+  var pointer = { x:CX, y:CY, nx:0, ny:0, active:false, inside:false, down:false, lastMove:0 };
+  var pulses = []; // {nx,ny,t0,zone} — zone -1 = white
+  var pulseCount = 0;
+  var startle = 0;
+
+  function setPointer(cx, cy){
+    pointer.x=cx; pointer.y=cy;
+    pointer.nx=(cx-CX)/R; pointer.ny=(cy-CY)/R;
+    pointer.active=true; pointer.lastMove=performance.now();
+    var d=Math.sqrt(pointer.nx*pointer.nx+pointer.ny*pointer.ny);
+    pointer.inside = d < 1.15;
+  }
+  function firePulse(nx, ny, zone, delay){
+    pulses.push({nx:nx, ny:ny, t0:performance.now()+(delay||0), zone:zone});
+    if(pulses.length>5) pulses.shift();
+    pulseCount++; stPulses.textContent=pulseCount;
+  }
+  function evtXY(e){ var r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  canvas.addEventListener('pointermove', function(e){ var p=evtXY(e); setPointer(p.x, p.y); });
+  canvas.addEventListener('pointerdown', function(e){
+    var p=evtXY(e); setPointer(p.x, p.y);
+    pointer.down=true;
+    startle = 1;
+    var test = sharkTest(pointer.nx, pointer.ny);
+    if(test.inside){
+      var zone = zoneOf(pointer.nx, pointer.ny, test);
+      firePulse(pointer.nx, pointer.ny, zone, 0);
+      playNote(zone);
+    } else {
+      firePulse(pointer.nx, pointer.ny, -1, 0);
+    }
+    try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  function endPointer(){ pointer.down=false; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('pointerleave', function(){ pointer.active=false; pointer.inside=false; });
+
+  document.getElementById('shBtnPulse').addEventListener('click', function(){
+    // three ripples, one per zone colour, staggered — and the three notes as one chord
+    firePulse(-0.77, -0.33, 0, 0);     // green — left pectoral tip
+    firePulse( 0.00, -0.78, 1, 110);   // blue  — head
+    firePulse( 0.00, -0.20, 2, 220);   // red   — spine spot
+    playNote(0); playNote(1); playNote(2);
+    startle = 1;
+  });
+
+  // ---------- swim, head spring, breathing ----------
+  var headAng = 0, headVel = 0; // radians, springy like The Hand's lean
+  var hoverAmt = 0;
+  var steerAmt = 0; // 0 = natural sway, 1 = mouse steering (eased)
+  var swaySeed = (Math.random()*1e9)|0; // random per visit, so the sway never repeats
+
+  function swayOffset(sy, t){
+    if(reduced) return 0;
+    var amp = 0.010 + 0.055*smoothstep(-0.3, 1.0, sy);
+    return amp*Math.sin(t*0.0011 - sy*2.2) + 0.008*Math.sin(t*0.0006);
+  }
+  // forward transform: where a fixed body point appears on screen
+  function featurePos(ax, ay, t){
+    var fx=ax, fy=ay;
+    if(ay < 0.15){
+      var bp = bendProfile(ay);
+      if(bp > 0){
+        var a = headAng*bp;
+        var dx=fx, dy=fy+0.55, c=Math.cos(a), s=Math.sin(a);
+        fx = dx*c - dy*s;
+        fy = -0.55 + dx*s + dy*c;
+      }
+    }
+    fx += swayOffset(fy, t);
+    return {x: CX + fx*R, y: CY + fy*R};
+  }
+  // halo: the silhouette expanded a little, drawn as a faint field
+  function inflatePoly(poly, f){
+    var cx=0, cy=0, i;
+    for(i=0;i<poly.length;i++){ cx+=poly[i][0]; cy+=poly[i][1]; }
+    cx/=poly.length; cy/=poly.length;
+    return poly.map(function(p){ return [cx+(p[0]-cx)*f, cy+(p[1]-cy)*f]; });
+  }
+  var FIN_R_BIG=inflatePoly(FIN_R, 1.18), FIN_L_BIG=inflatePoly(FIN_L, 1.18),
+      PELVIC_R_BIG=inflatePoly(PELVIC_R, 1.25), PELVIC_L_BIG=inflatePoly(PELVIC_L, 1.25);
+  function nearTest(sx,sy){
+    if(sy>=-1.05 && sy<=0.82){
+      var y=clamp(sy,-1,0.76);
+      if(Math.abs(sx) <= bodyHalfWidth(y)+0.10) return true;
+    }
+    if(pointInPoly(sx,sy,FIN_R_BIG)||pointInPoly(sx,sy,FIN_L_BIG)) return true;
+    if(pointInPoly(sx,sy,PELVIC_R_BIG)||pointInPoly(sx,sy,PELVIC_L_BIG)) return true;
+    if(sy>=0.68 && sy<=1.08){
+      var u=distToPolyline(sx,sy,TAIL_UP);
+      if(u.d < tailHalfWidth('up',u.t)+0.07) return true;
+      var l=distToPolyline(sx,sy,TAIL_LO);
+      if(l.d < tailHalfWidth('lo',l.t)+0.07) return true;
+    }
+    return false;
+  }
+  // each tracking anchor's zone colour, fixed (anchors are fixed in body space)
+  var anchorZone = TRACK_POINTS.map(function(p){
+    return zoneOf(p.x, p.y, sharkTest(p.x, p.y));
+  });
+
+  var frame=0;
+  function draw(now){
+    frame++;
+    var t = now;
+
+    // Revision 2: the head sways naturally on its own first (random walk,
+    // +/-15 deg, same rhythm as the tail); the mouse steers it when hovering
+    // in a side sector (max 30 deg, front/behind = no steer). steerAmt eases
+    // between sway and mouse so the handover is smooth, never a snap.
+    var mouseDeg = headTargetDeg(pointer.nx, pointer.ny, pointer.active);
+    var steering = pointer.active && mouseDeg !== 0;
+    steerAmt += ((steering ? 1 : 0) - steerAmt) * 0.05;
+    var swayDeg = naturalSwayDeg(t, swaySeed);
+    var targetDeg = headTargetBlend(mouseDeg, swayDeg, steerAmt);
+    var target = reduced ? 0 : targetDeg*Math.PI/180;
+    var K=0.06, DAMP=0.78;
+    headVel = (headVel + (target-headAng)*K)*DAMP;
+    headAng += headVel;
+
+    var hTarget = (pointer.inside || startle>0.02) ? 1 : 0;
+    hoverAmt += (hTarget-hoverAmt)*0.06;
+    if(startle>0) startle*=0.985;
+
+    // the whole field breathes as one unit (synchronous, slow)
+    var breath = reduced ? 0 : 0.5+0.5*Math.sin(t*0.0016);
+    var breathScale = 1 + 0.012*breath;
+
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#060807'; ctx.fillRect(0,0,W,H);
+
+    var x0 = CX-1.05*R, x1 = CX+1.05*R, y0 = CY-1.12*R, y1 = CY+1.12*R;
+    var count=0;
+
+    for(var pi=pulses.length-1; pi>=0; pi--){ if((now-pulses[pi].t0)/1400>1) pulses.splice(pi,1); }
+
+    for(var gy=y0; gy<=y1; gy+=spacing){
+      for(var gx=x0; gx<=x1; gx+=spacing){
+        count++;
+        var nx=(gx-CX)/R, ny=(gy-CY)/R;
+
+        // --- sample with swim undulation, fin flap, head turn, breath ---
+        var ox = swayOffset(ny, t) * (1 + startle*1.5);
+        var sx = nx - ox, sy = ny;
+        // pectoral fins flap gently, tips moving most
+        if(Math.abs(sx)>0.18 && sy>-0.72 && sy<-0.20){
+          var tipF = clamp((Math.abs(sx)-0.20)/0.62, 0, 1);
+          sy -= 0.028*tipF*Math.sin(t*0.0013 + (sx>0?0:Math.PI));
+        }
+        // Revision 1: the head turn bends the whole front of the body around
+        // the neck pivot (0,-0.55) — head full, pectoral fins half (~15 deg),
+        // tapering to 0 at the tail. The dorsal fin gets a slight follow too.
+        if(sy < 0.15){
+          var bp = bendProfile(sy);
+          if(bp > 0){
+            var a = -headAng*bp;
+            var dx=sx, dy=sy+0.55, c=Math.cos(a), s=Math.sin(a);
+            sx = dx*c - dy*s;
+            sy = -0.55 + dx*s + dy*c;
+          }
+        }
+        sx /= breathScale; sy /= breathScale;
+
+        var h = sharkTest(sx, sy);
+
+        // pointer proximity glow
+        var pGlow=0;
+        if(pointer.active){
+          var pdx=nx-pointer.nx, pdy=ny-pointer.ny;
+          var pd=Math.sqrt(pdx*pdx+pdy*pdy);
+          pGlow=Math.max(0, 1-pd/0.42);
+        }
+        // click ripples: light spreading from the click point, in that zone's colour
+        var pulseBoost=0, pR=0, pG=0, pB=0;
+        for(var p=0;p<pulses.length;p++){
+          var age=(now-pulses[p].t0)/1400;
+          if(age<0) continue;
+          var pr=age*2.4;
+          var pdd=Math.sqrt((nx-pulses[p].nx)*(nx-pulses[p].nx)+(ny-pulses[p].ny)*(ny-pulses[p].ny));
+          var b=Math.exp(-Math.abs(pdd-pr)*6) * (1-age) * 1.2;
+          if(b<=0.003) continue;
+          var pc = pulses[p].zone>=0 ? shade(ZONES[pulses[p].zone], .45) : [238,246,242];
+          pulseBoost += b; pR += pc[0]*b; pG += pc[1]*b; pB += pc[2]*b;
+        }
+
+        var size, alpha, col;
+        var flutter = reduced?0:Math.sin(t*0.0022 + gx*0.045 + gy*0.03)*0.12;
+
+        if(h.inside){
+          var zone = zoneOf(sx, sy, h);
+          var zc = ZONES[zone];
+          if(h.spot){
+            // spine spots: larger, brighter red
+            size = spacing*(0.52 + hoverAmt*0.06) + flutter*1.1;
+            alpha = 0.95;
+            col = shade(zc, 0.45 + hoverAmt*0.05);
+          } else if(h.part==='dorsal'){
+            size = spacing*(0.30 + hoverAmt*0.05) + flutter*1.1;
+            alpha = 0.94;
+            col = shade(zc, 0.30 + hoverAmt*0.04);
+          } else {
+            size = spacing*(0.30 + hoverAmt*0.05) + flutter*1.1;
+            alpha = 0.92 + breath*0.05;
+            col = shade(zc, 0.16 + hoverAmt*0.04);
+            if(h.stripe) col = mix3(col, [238,246,242], 0.35); // pale flank stripes
+          }
+        } else if(nearTest(sx,sy)){
+          // faint density field around the shark
+          size = spacing*0.10;
+          alpha = 0.11 + pGlow*0.10;
+          col = [238,246,242];
+        } else {
+          continue;
+        }
+
+        if(pGlow>0 && h.inside){ alpha=Math.min(1, alpha+pGlow*0.18); size+=pGlow*1.1; }
+        if(pulseBoost>0){
+          alpha=Math.min(1, alpha+pulseBoost*0.5);
+          size+=pulseBoost*1.6;
+          var pAvg=[pR/pulseBoost, pG/pulseBoost, pB/pulseBoost];
+          col = mix3(col, pAvg, Math.min(1,pulseBoost)*0.65);
+        }
+
+        ctx.fillStyle=rgba(col, Math.min(1,alpha).toFixed(3));
+        ctx.beginPath();
+        ctx.arc(gx, gy, Math.max(0.6, size*0.5), 0, 6.2832);
+        ctx.fill();
+      }
+    }
+    dotCount=count;
+    if(frame%6===0) stDots.textContent = dotCount.toLocaleString('en-US');
+
+    // ---------- body-part labels + tracker lines ----------
+    var fs = W < 520 ? 9 : 10;
+    ctx.font = '500 ' + fs + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    function label(text, ax, ay, lx, ly){
+      var a = featurePos(ax, ay, t), l = featurePos(lx, ly, t);
+      ctx.strokeStyle='rgba(238,246,242,.28)';
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(l.x, l.y); ctx.stroke();
+      ctx.fillStyle='rgba(238,246,242,.62)';
+      // Revision 1 fix: on narrow screens the PECTORAL labels sit near the
+      // edges — align their text inward so it is not clipped (verified:
+      // "PECTORAL L/R" was cut off on 390px mobile). Desktop is unaffected.
+      var prevAlign = ctx.textAlign;
+      if(l.x < 80) ctx.textAlign='left';
+      else if(l.x > W-80) ctx.textAlign='right';
+      ctx.fillText(text, l.x, l.y);
+      ctx.textAlign=prevAlign;
+    }
+    label('HEAD', 0, -0.98, 0, -1.13);
+    label('PECTORAL L', -0.77, -0.33, -1.06, -0.30);
+    label('PECTORAL R', 0.77, -0.33, 1.06, -0.30);
+    label('DORSAL', 0.02, 0.16, 0.34, 0.16);
+    label('TAIL', 0.07, 0.97, 0.38, 0.92);
+    // coordinate tags on three anchors, like the ray reference
+    function coordTag(ax, ay, dx, dy){
+      var p = featurePos(ax, ay, t);
+      ctx.fillStyle='rgba(238,246,242,.55)';
+      ctx.fillText('X ' + Math.round(p.x) + '  Y ' + Math.round(p.y), p.x + dx, p.y + dy);
+    }
+    coordTag(0, -0.98, 0, -14);
+    coordTag(-0.77, -0.33, 0, 16);
+    coordTag(0.77, -0.33, 0, 16);
+    coordTag(0.07, 0.97, -46, 0);
+
+    // 25 tracking points — lines to the cursor, only when the pointer is near
+    if(pointer.active && pointer.inside){
+      ctx.lineWidth=1;
+      for(var i=0;i<TRACK_POINTS.length;i++){
+        var tp = TRACK_POINTS[i];
+        var pos = featurePos(tp.x, tp.y, t);
+        var gradA = 0.10 + hoverAmt*0.16;
+        ctx.strokeStyle=rgba(shade(ZONES[anchorZone[i]],.35), gradA.toFixed(3));
+        ctx.beginPath(); ctx.moveTo(pos.x,pos.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
+        ctx.strokeStyle=rgba(shade(ZONES[anchorZone[i]],.35), .85);
+        ctx.strokeRect(pos.x-3.5, pos.y-3.5, 7, 7);
+      }
+      // pointer reticle
+      ctx.strokeStyle='rgba(238,246,242,.5)';
+      ctx.beginPath(); ctx.arc(pointer.x,pointer.y,9,0,6.2832); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pointer.x-14,pointer.y); ctx.lineTo(pointer.x-4,pointer.y);
+      ctx.moveTo(pointer.x+4,pointer.y); ctx.lineTo(pointer.x+14,pointer.y);
+      ctx.moveTo(pointer.x,pointer.y-14); ctx.lineTo(pointer.x,pointer.y-4);
+      ctx.moveTo(pointer.x,pointer.y+4); ctx.lineTo(pointer.x,pointer.y+14);
+      ctx.stroke();
+    }
+
+    // HUD (throttled)
+    if(frame%4===0){
+      var dx = pointer.active? Math.round(pointer.x-CX):0;
+      var dy = pointer.active? Math.round(pointer.y-CY):0;
+      roX.textContent=(dx>=0?'+':'−')+String(Math.abs(dx)).padStart(3,'0');
+      roY.textContent=(dy>=0?'+':'−')+String(Math.abs(dy)).padStart(3,'0');
+      var headDeg = headAng*180/Math.PI;
+      roA.textContent=headDeg.toFixed(1)+'°';
+      roD.textContent=pointer.active? Math.round(Math.sqrt(dx*dx+dy*dy))+' px':'—';
+      var state = pointer.down?'RIPPLE':(pulses.length?'PULSE':(pointer.inside?'TRACK':(pointer.active?'TRACK':'IDLE')));
+      roState.textContent=state;
+      badge.className='badge'+((state==='TRACK'||state==='RIPPLE'||state==='PULSE')?' on':'');
+      trCount.textContent = pointer.inside ? '25' : '00';
+      trHead.textContent=(headDeg>=0?'+':'−')+Math.abs(headDeg).toFixed(1)+'°';
+      stSway.textContent=(swayOffset(1.0, t)>=0?'+':'')+swayOffset(1.0, t).toFixed(2);
+      stHead.textContent=headDeg.toFixed(1)+'°';
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  // demo hook for headless verification only (?demo in the URL): place the
+  // pointer right of the head and fire one ripple, so a screenshot shows
+  // the tracking lines, the head turn and a ripple.
+  if(location.search.indexOf('demo')>=0){
+    setTimeout(function(){
+      setPointer(CX+0.45*R, CY-0.78*R);
+      firePulse(-0.77, -0.33, 0, 0);
+    }, 600);
+  }
+})();
+
 </script>
 </body>
 </html>

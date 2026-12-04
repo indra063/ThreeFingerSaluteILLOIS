@@ -40,7 +40,7 @@ section.art{position:relative; height:100vh; height:100svh; overflow:hidden; bac
 #hand .stage{position:absolute; inset:0; display:flex; flex-direction:column}
 #hand canvas#field{
     position:absolute; inset:0; width:100%; height:100%; display:block;
-    touch-action:none; cursor:crosshair;
+    touch-action:pan-y; cursor:crosshair;
   }
 #hand /* top HUD bar */
   .hud-top{
@@ -149,7 +149,7 @@ section.art{position:relative; height:100vh; height:100svh; overflow:hidden; bac
 #deep .stage{position:absolute; inset:0; display:flex; flex-direction:column}
 #deep canvas#shField{
     position:absolute; inset:0; width:100%; height:100%; display:block;
-    touch-action:none; cursor:crosshair;
+    touch-action:pan-y; cursor:crosshair;
   }
 #deep /* top HUD bar */
   .hud-top{
@@ -234,8 +234,12 @@ section.art{position:relative; height:100vh; height:100svh; overflow:hidden; bac
 /* ===== Scroll hint (Hand section) ===== */
 #hand .scroll-hint .arr{display:inline-block; animation:hand-bob 2.2s ease-in-out infinite}
 @keyframes hand-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+/* ===== Scroll-up hint (shark section, mirrors the Hand hint; bob points up) ===== */
+#deep .scroll-hint .arr{display:inline-block; animation:deep-bob 2.2s ease-in-out infinite}
+@keyframes deep-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion: reduce){
   #hand .scroll-hint .arr{animation:none}
+  #deep .scroll-hint .arr{animation:none}
 }
 </style>
 
@@ -313,6 +317,7 @@ section.art{position:relative; height:100vh; height:100svh; overflow:hidden; bac
       <span>PULSES <b id="shStPulses">0</b></span>
     </div>
     <div class="bar">
+      <button class="btn scroll-hint" id="btnScrollUp" type="button">Scroll <span class="arr">&uarr;</span></button>
       <div class="actions">
         <button class="btn primary" id="shBtnPulse" type="button">Pulse</button>
       </div>
@@ -1363,6 +1368,10 @@ function bendProfile(sy){
       firePulse(-0.77, -0.33, 0, 0);
     }, 600);
   }
+  document.getElementById('btnScrollUp').addEventListener('click', function(){
+    var hand=document.getElementById('hand');
+    if(hand) hand.scrollIntoView({behavior:'smooth'});
+  });
 })();
 
 </script>
